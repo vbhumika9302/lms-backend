@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.lms.exceptions.ResourceNotFoundException;
 import com.lms.model.Admin;
 import com.lms.modelType.Role;
 import com.lms.modelType.Status;
@@ -60,8 +61,7 @@ public class AdminServiceImpl implements AdminService {
 
         Admin admin = adminRepo.findById(adminId)
                 .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND, "Admin not found"));
+                        new ResourceNotFoundException("Admin not found"));
 
         if (request.getName() != null) admin.setName(request.getName());
 //        if (request.getMobileNo() != null) admin.setMobileNo(request.getMobileNo());
@@ -80,8 +80,7 @@ public class AdminServiceImpl implements AdminService {
 
         Admin admin = adminRepo.findById(adminId)
                 .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND, "Admin not found"));
+                        new ResourceNotFoundException("Admin not found"));
 
         return mapToDTO(admin);
     }
@@ -94,8 +93,7 @@ public class AdminServiceImpl implements AdminService {
 
         Admin admin = adminRepo.findById(adminId)
                 .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND, "Admin not found"));
+                        new ResourceNotFoundException("Admin not found"));
 
         adminRepo.delete(admin);
     }

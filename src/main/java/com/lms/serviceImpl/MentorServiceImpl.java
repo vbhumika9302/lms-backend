@@ -13,6 +13,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.lms.exceptions.DuplicateResourceException;
+import com.lms.exceptions.ResourceNotFoundException;
 //import com.ingage.lms_backend.model.Learner;
 import com.lms.model.Mentor;
 import com.lms.modelType.Role;
@@ -38,8 +40,7 @@ public class MentorServiceImpl implements MentorService {
     public void createMentor(CreateMentorRequestDTO request) {
 
         if (mentorRepo.findByEmail(request.getEmail()).isPresent()) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT, "Email already registered");
+            throw new DuplicateResourceException("Email already registered");
         }
 
         Mentor mentor = new Mentor();
@@ -69,8 +70,7 @@ public class MentorServiceImpl implements MentorService {
 
         Mentor mentor = mentorRepo.findById(mentorId)
                 .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND, "Mentor not found"));
+                        new ResourceNotFoundException("Mentor not found"));
 
         if (request.getName() != null) mentor.setName(request.getName());
         if (request.getMobileNo() != null) mentor.setMobileNo(request.getMobileNo());
@@ -91,8 +91,7 @@ public class MentorServiceImpl implements MentorService {
 
         Mentor mentor = mentorRepo.findById(mentorId)
                 .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND, "Mentor not found"));
+                        new ResourceNotFoundException("Mentor not found"));
 
         return mapToDTO(mentor);
     }
@@ -102,8 +101,7 @@ public class MentorServiceImpl implements MentorService {
 
         Mentor mentor = mentorRepo.findById(mentorId)
                 .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND, "Mentor not found"));
+                        new ResourceNotFoundException("Mentor not found"));
 
         mentorRepo.delete(mentor);
     }

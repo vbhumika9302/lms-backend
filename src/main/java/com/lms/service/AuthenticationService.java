@@ -6,5 +6,4 @@ import com.lms.responseDTO.LoginResponseDTO;
 public interface AuthenticationService {
 
 	LoginResponseDTO userLogin(LoginRequestDTO loginReq);
-
 }

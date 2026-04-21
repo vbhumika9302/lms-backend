@@ -15,7 +15,7 @@ import jakarta.validation.Valid;
 
 @Tag(name = "Authentication", description = "APIs for user login and authentication")
 @RestController
-@RequestMapping("/auth/v1.0/")
+@RequestMapping("/auth")
 
 public class AuthenticationController {
 
@@ -25,7 +25,7 @@ public class AuthenticationController {
 		this.authService = authService;
 	}
 
-	@PostMapping("/login")
+	@PostMapping("/v1.0/login")
 	public ResponseEntity<LoginResponseDTO> login(@RequestBody @Valid LoginRequestDTO request) {
 		return ResponseEntity.ok(authService.userLogin(request));
 	}

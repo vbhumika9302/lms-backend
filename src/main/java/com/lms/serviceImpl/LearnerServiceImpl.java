@@ -4,9 +4,12 @@ package com.lms.serviceImpl;
 import java.time.LocalDateTime;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.lms.exceptions.DuplicateResourceException;
+import com.lms.exceptions.ResourceNotFoundException;
 import com.lms.model.Learner;
 import com.lms.modelType.Role;
 import com.lms.modelType.Status;
@@ -26,10 +29,12 @@ import org.springframework.data.domain.Sort;
 public class LearnerServiceImpl implements LearnerService{
 	
 	private LearnerRepository learnerRepo;
-	
+	private PasswordEncoder passwordEncoder;
 
-	public LearnerServiceImpl(LearnerRepository learnerRepo) {
-		this.learnerRepo = learnerRepo;
+	public LearnerServiceImpl(LearnerRepository learnerRepo,
+	                          PasswordEncoder passwordEncoder) {
+	    this.learnerRepo = learnerRepo;
+	    this.passwordEncoder = passwordEncoder;
 	}
 
 
@@ -37,13 +42,13 @@ public class LearnerServiceImpl implements LearnerService{
 	public void createLearner(CreateLearnerRequestDTO request) {
 		
 		if(learnerRepo.findByEmail(request.getEmail()).isPresent()) {
-			throw new ResponseStatusException( HttpStatus.CONFLICT,"Email already registered");
+			throw new DuplicateResourceException("Email already registered");
 		}
 		
 		Learner learner = new Learner();
 		learner.setName(request.getName());
 		learner.setEmail(request.getEmail());
-		learner.setPassword(request.getPassword());
+		learner.setPassword(passwordEncoder.encode(request.getPassword()));
 		learner.setMobileNo(request.getMobileNo());
         learner.setCollegeName(request.getCollegeName());
         learner.setEducationQualification(request.getEducationQualification());
@@ -64,8 +69,7 @@ public class LearnerServiceImpl implements LearnerService{
 
         Learner learner = learnerRepo.findById(learnerId)
                 .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND, "Learner not found"));
+                        new ResourceNotFoundException("Learner not found"));
 
         // Update only if value is present
         if (request.getName() != null) {
@@ -97,8 +101,7 @@ public class LearnerServiceImpl implements LearnerService{
 	public LearnerResponseDTO getLearnerById(String learnerId) {
 
 	    Learner learner = learnerRepo.findById(learnerId)
-	            .orElseThrow(() -> new ResponseStatusException(
-	                    HttpStatus.NOT_FOUND, "Learner not found"));
+	            .orElseThrow(() -> new ResourceNotFoundException("Learner not found"));
 
 	    LearnerResponseDTO response = new LearnerResponseDTO();
 	    response.setId(learner.getId());
@@ -120,8 +123,7 @@ public class LearnerServiceImpl implements LearnerService{
 	public void deleteLearnerById(String learnerId) {
 
 	    Learner learner = learnerRepo.findById(learnerId)
-	            .orElseThrow(() -> new ResponseStatusException(
-	                    HttpStatus.NOT_FOUND, "Learner not found"));
+	            .orElseThrow(() -> new ResourceNotFoundException("Learner not found"));
 
 	    learnerRepo.delete(learner);
 	}
